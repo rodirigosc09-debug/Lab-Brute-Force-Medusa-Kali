@@ -96,5 +96,4 @@ Para proteger ambientes reais contra os vetores explorados neste laboratório, r
 
 * `wordlists/`: Listas de usuários e senhas criadas para os testes controlados.
 * `scripts/`: Script em Bash para automação dos comandos de reconhecimento e ataque.
-* `images/`: Evidências (capturas de tela) de cada etapa executada no terminal.
 
