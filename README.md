@@ -17,8 +17,6 @@ Este repositório documenta a implementação prática de um laboratório contro
 * **Máquina Alvo:** Metasploitable 2 (`192.168.56.102`)
 * **Configuração de Rede:** *Host-Only Adapter* (Rede Exclusiva de Hospedeiro), garantindo total isolamento da internet e da rede local física.
 
-![Arquitetura de Rede](images/01-arquitetura-rede.png)
-
 ---
 
 ## 🔍 1. Fase de Reconhecimento (Enumeração)
@@ -26,15 +24,13 @@ Este repositório documenta a implementação prática de um laboratório contro
 Antes de iniciar os testes de credenciais, foi realizada uma varredura de portas e serviços ativos no alvo utilizando o **Nmap**:
 
 ```bash
-nmap -sV -sC -p 21,80,139,445 <IP_DO_METASPLOITABLE>
+nmap -sV -sC -p 21,80,139,445 <192.168.56.102>
 ```
 
 ### Serviços Identificados:
 * **Porta 21 (TCP):** `vsftpd 2.3.4` (Servidor FTP)
 * **Porta 80 (TCP):** `Apache httpd 2.2.8` (Hospedando o DVWA - *Damn Vulnerable Web Application*)
 * **Portas 139 e 445 (TCP):** `Samba smbd 3.X` (Serviço de compartilhamento SMB)
-
-![Varredura Nmap](images/02-nmap-scan.png)
 
 ---
 
@@ -50,8 +46,6 @@ medusa -h <IP_DO_METASPLOITABLE> -U wordlists/usuarios.txt -P wordlists/senhas.t
 * **Resultado:** Credencial válida identificada (`msfadmin:msfadmin` ou `user:user`).
 * **Validação de Acesso:** Conexão realizada com sucesso via terminal utilizando `ftp <192.168.56.102>`.
 
-![Ataque FTP Medusa](images/03-medusa-ftp.png)
-
 ---
 
 ### Cenário B: Automação em Formulário Web (DVWA)
@@ -63,8 +57,6 @@ medusa -h <IP_DO_METASPLOITABLE> -U wordlists/usuarios.txt -P wordlists/senhas.t
 ```
 * **Resultado:** O Medusa identificou com sucesso as credenciais administrativas da aplicação (`admin:password`).
 
-![Ataque DVWA Medusa](images/04-medusa-dvwa.png)
-
 ---
 
 ### Cenário C: Enumeração e Password Spraying em SMB
@@ -72,20 +64,18 @@ Para evitar o bloqueio de contas por tentativas excessivas em um único usuário
 
 1. **Enumeração de Usuários:** Extração de contas existentes no sistema via sessão nula com `enum4linux`:
 ```bash
-enum4linux -U <IP_DO_METASPLOITABLE>
+enum4linux -U <192.168.56.102>
 ```
 
 2. **Execução do Password Spraying:** Testando a senha padrão `msfadmin` contra a lista de usuários válidos enumerados:
 ```bash
-medusa -h <IP_DO_METASPLOITABLE> -U wordlists/usuarios.txt -p "msfadmin" -M smbnt
+medusa -h <192.168.56.102> -U wordlists/usuarios.txt -p "msfadmin" -M smbnt
 ```
 
 3. **Validação de Acesso:** Listagem dos diretórios compartilhados utilizando `smbclient`:
 ```bash
-smbclient -L //<IP_DO_METASPLOITABLE> -U msfadmin
+smbclient -L //<192.168.56.102> -U msfadmin
 ```
-
-![Password Spraying SMB](images/05-medusa-smb.png)
 
 ---
 
